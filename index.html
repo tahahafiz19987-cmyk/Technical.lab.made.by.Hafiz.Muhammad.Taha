@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Technical Lab AI</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#050816;
+color:white;
+text-align:center;
+}
+
+h1{
+color:#00f7ff;
+}
+
+input,textarea{
+padding:12px;
+border-radius:10px;
+border:none;
+width:250px;
+margin:8px;
+background:#0b1023;
+color:white;
+}
+
+.btn{
+padding:10px 20px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+background:linear-gradient(90deg,#00f7ff,#ff00ff);
+color:white;
+margin:5px;
+}
+
+.hidden{display:none;}
+
+.card{
+padding:15px;
+margin:10px;
+background:rgba(255,255,255,0.05);
+border-radius:12px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- START -->
+<div id="start">
+
+<h1>TECHNICAL LAB AI 🤖</h1>
+<p>Enter Your Name</p>
+
+<input id="name" placeholder="Your Name"><br>
+<button class="btn" onclick="start()">Start</button>
+
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+
+<h2>Welcome, <span id="user"></span> 👋</h2>
+
+<button class="btn" onclick="openLevel('Beginner')">Beginner</button>
+<button class="btn" onclick="openLevel('Advanced')">Advanced</button>
+<button class="btn" onclick="openLevel('Pro')">Pro</button>
+
+<div id="fields"></div>
+<div id="content"></div>
+<div id="cert"></div>
+
+<hr>
+
+<h3>AI Coach 🎤</h3>
+
+<button class="btn" onclick="startVoice()">🎤 Speak</button>
+
+<textarea id="q" placeholder="Ask or speak..."></textarea><br>
+
+<button class="btn" onclick="askAI()">Ask AI</button>
+
+<p id="ans"></p>
+
+</div>
+
+<script>
+
+const fields=[
+"Cyber Security","Networking","Web Development","Python Programming",
+"AI","Cloud Computing","Data Science","Mobile Apps","DevOps","Software Engineering"
+];
+
+let userName="";
+let level="";
+let currentField="";
+
+/* START */
+function start(){
+
+let name=document.getElementById("name").value;
+
+if(name===""){
+alert("Enter name");
+return;
+}
+
+userName=name;
+
+document.getElementById("start").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+
+document.getElementById("user").innerText=userName;
+}
+
+/* LEVEL */
+function openLevel(l){
+level=l;
+
+let html="";
+fields.forEach(f=>{
+html+=`<div class="card" onclick="openField('${f}')">${f}</div>`;
+});
+
+document.getElementById("fields").innerHTML=html;
+}
+
+/* FIELD */
+function openField(f){
+
+currentField=f;
+
+document.getElementById("content").innerHTML=`
+<h3>${f} - ${level}</h3>
+
+<button class="btn" onclick="certificate()">Certificate</button>
+<button class="btn" onclick="pdf()">Download PDF</button>
+`;
+}
+
+/* CERTIFICATE */
+function certificate(){
+
+document.getElementById("cert").innerHTML=`
+<h2>🎓 Certificate</h2>
+<p>This certifies that</p>
+
+<h2 style="color:#00f7ff">${userName}</h2>
+
+<p>completed</p>
+
+<h2>${currentField}</h2>
+
+<p>Level: ${level}</p>
+`;
+}
+
+/* PDF */
+function pdf(){
+
+const { jsPDF } = window.jspdf;
+const doc=new jsPDF();
+
+doc.text("Certificate of Completion",20,30);
+doc.text("Name: "+userName,20,50);
+doc.text("Field: "+currentField,20,70);
+doc.text("Level: "+level,20,90);
+
+doc.save(userName+"_certificate.pdf");
+}
+
+/* AI RESPONSE */
+function askAI(){
+
+let q=document.getElementById("q").value;
+
+if(q===""){
+speak("Please ask something " + userName);
+return;
+}
+
+let ans="Hello "+userName+", keep practicing and build real projects.";
+
+document.getElementById("ans").innerText=ans;
+
+speak(ans);
+}
+
+/* TEXT TO SPEECH */
+function speak(text){
+
+let speech=new SpeechSynthesisUtterance(text);
+speech.lang="en-US";
+speech.rate=1;
+window.speechSynthesis.speak(speech);
+}
+
+/* VOICE TO TEXT */
+function startVoice(){
+
+let recognition=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+
+recognition.lang="en-US";
+recognition.start();
+
+recognition.onresult=function(e){
+
+let text=e.results[0][0].transcript;
+
+document.getElementById("q").value=text;
+
+speak("I heard you "+userName);
+};
+
+}
+
+</script>
+
+</body>
+</html>
